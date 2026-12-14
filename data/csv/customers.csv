@@ -1,0 +1,31 @@
+customer_id,full_name,email,city,country,segment,signup_date,referral_code
+1,Aarav Sharma,aarav.sharma@example.com,Bengaluru,India,Enterprise,2024-06-12,REF-IND01
+2,Priya Nair,priya.nair@example.com,Mumbai,India,Consumer,2024-07-03,
+3,Liam O'Connor,liam.oconnor@example.com,Austin,USA,Small Business,2024-08-19,REF-US02
+4,Sophia Martinez,sophia.martinez@example.com,Seattle,USA,Enterprise,2024-05-21,REF-US01
+5,Noah Williams,noah.williams@example.com,Chicago,USA,Consumer,2024-09-14,
+6,Emma Johnson,emma.johnson@example.com,Toronto,Canada,Small Business,2024-10-02,REF-CA01
+7,Rohan Verma,rohan.verma@example.com,Hyderabad,India,Consumer,2024-10-28,
+8,Olivia Brown,olivia.brown@example.com,London,UK,Enterprise,2024-04-15,REF-UK01
+9,Ethan Davis,ethan.davis@example.com,New York,USA,Consumer,2024-11-05,REF-US03
+10,Ananya Iyer,ananya.iyer@example.com,Chennai,India,Small Business,2024-11-18,
+11,Lucas Weber,lucas.weber@example.com,Berlin,Germany,Enterprise,2024-08-08,REF-DE01
+12,Mia Chen,mia.chen@example.com,San Francisco,USA,Consumer,2024-12-01,
+13,Kabir Mehta,kabir.mehta@example.com,Pune,India,Small Business,2025-01-04,REF-IND02
+14,Charlotte Taylor,charlotte.taylor@example.com,Manchester,UK,Consumer,2025-01-12,
+15,Mason Clark,mason.clark@example.com,Denver,USA,Consumer,2025-01-25,REF-US04
+16,Diya Kulkarni,diya.kulkarni@example.com,Delhi,India,Enterprise,2025-02-06,REF-IND03
+17,Hannah Kim,hannah.kim@example.com,Vancouver,Canada,Small Business,2025-02-19,
+18,Benjamin Moore,benjamin.moore@example.com,Boston,USA,Consumer,2025-03-03,
+19,Vikram Reddy,vikram.reddy@example.com,Bengaluru,India,Small Business,2025-03-17,REF-IND04
+20,Amelia Schmidt,amelia.schmidt@example.com,Munich,Germany,Consumer,2025-04-01,
+21,James Wilson,james.wilson@example.com,London,UK,Consumer,2025-04-22,
+22,Sneha Gupta,sneha.gupta@example.com,Mumbai,India,Enterprise,2025-05-09,REF-IND05
+23,Daniel Lee,daniel.lee@example.com,Seattle,USA,Small Business,2025-05-27,
+24,Grace Evans,grace.evans@example.com,Toronto,Canada,Consumer,2025-06-14,REF-CA02
+25,Arjun Malhotra,arjun.malhotra@example.com,Gurgaon,India,Consumer,2025-07-02,
+26,Chloe Bernard,chloe.bernard@example.com,Berlin,Germany,Small Business,2025-07-21,
+27,Samuel Harris,samuel.harris@example.com,Austin,USA,Consumer,2025-08-11,REF-US05
+28,Neha Joshi,neha.joshi@example.com,Jaipur,India,Consumer,2025-10-15,
+29,Oliver Wright,oliver.wright@example.com,Bristol,UK,Small Business,2025-11-02,REF-UK02
+30,Zara Ali,,Calgary,Canada,Consumer,2025-11-20,

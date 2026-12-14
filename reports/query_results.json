@@ -1,0 +1,825 @@
+{
+  "QUERY Q1": {
+    "title": "SELECT, WHERE, ORDER BY: Top High-Value Completed/Shipped Orders in Q4 2025",
+    "sql": "SELECT\n    o.order_id,\n    o.order_date,\n    c.full_name AS customer_name,\n    c.segment,\n    o.status,\n    o.payment_method,\n    ROUND(SUM(oi.quantity * oi.unit_price * (1.0 - oi.line_discount_pct / 100.0)) - o.discount_amount, 2) AS order_net_total\nFROM orders o\nINNER JOIN customers c ON o.customer_id = c.customer_id\nINNER JOIN order_items oi ON o.order_id = oi.order_id\nWHERE o.status IN ('Completed', 'Shipped')\n  AND o.order_date >= '2025-10-01'\nGROUP BY o.order_id, o.order_date, c.full_name, c.segment, o.status, o.payment_method, o.discount_amount\nHAVING order_net_total >= 500\nORDER BY order_net_total DESC\nLIMIT 10;",
+    "columns": [
+      "order_id",
+      "order_date",
+      "customer_name",
+      "segment",
+      "status",
+      "payment_method",
+      "order_net_total"
+    ],
+    "rows": [
+      [
+        1121,
+        "2025-12-20",
+        "Aarav Sharma",
+        "Enterprise",
+        "Completed",
+        "UPI",
+        1595.45
+      ],
+      [
+        1064,
+        "2025-12-03",
+        "Lucas Weber",
+        "Enterprise",
+        "Completed",
+        "Credit Card",
+        1495.95
+      ],
+      [
+        1124,
+        "2025-11-23",
+        "Sophia Martinez",
+        "Enterprise",
+        "Completed",
+        "Credit Card",
+        1376.3
+      ],
+      [
+        1116,
+        "2025-11-25",
+        "Samuel Harris",
+        "Consumer",
+        "Completed",
+        "Credit Card",
+        1211.25
+      ],
+      [
+        1044,
+        "2025-11-11",
+        "Aarav Sharma",
+        "Enterprise",
+        "Completed",
+        "Credit Card",
+        784.93
+      ],
+      [
+        1027,
+        "2025-11-18",
+        "Sophia Martinez",
+        "Enterprise",
+        "Completed",
+        "UPI",
+        784.75
+      ],
+      [
+        1139,
+        "2025-12-15",
+        "Lucas Weber",
+        "Enterprise",
+        "Completed",
+        "UPI",
+        722.2
+      ],
+      [
+        1125,
+        "2025-12-09",
+        "Ananya Iyer",
+        "Small Business",
+        "Completed",
+        "UPI",
+        680.65
+      ],
+      [
+        1049,
+        "2025-10-01",
+        "Kabir Mehta",
+        "Small Business",
+        "Shipped",
+        "PayPal",
+        647.6
+      ],
+      [
+        1129,
+        "2025-11-12",
+        "Diya Kulkarni",
+        "Enterprise",
+        "Completed",
+        "PayPal",
+        625.6
+      ]
+    ]
+  },
+  "QUERY Q2": {
+    "title": "GROUP BY & HAVING: Payment Method & Order Status Breakdown",
+    "sql": "SELECT\n    o.payment_method,\n    COUNT(DISTINCT o.order_id) AS total_orders,\n    SUM(CASE WHEN o.status = 'Returned' THEN 1 ELSE 0 END) AS returned_orders,\n    ROUND(100.0 * SUM(CASE WHEN o.status = 'Returned' THEN 1 ELSE 0 END) / COUNT(DISTINCT o.order_id), 1) AS return_rate_pct,\n    ROUND(SUM(oi.quantity * oi.unit_price * (1.0 - oi.line_discount_pct / 100.0)), 2) AS gross_item_sales\nFROM orders o\nINNER JOIN order_items oi ON o.order_id = oi.order_id\nGROUP BY o.payment_method\nHAVING COUNT(DISTINCT o.order_id) >= 10\nORDER BY gross_item_sales DESC;",
+    "columns": [
+      "payment_method",
+      "total_orders",
+      "returned_orders",
+      "return_rate_pct",
+      "gross_item_sales"
+    ],
+    "rows": [
+      [
+        "Credit Card",
+        67,
+        7,
+        10.4,
+        29123.65
+      ],
+      [
+        "UPI",
+        37,
+        7,
+        18.9,
+        26986.05
+      ],
+      [
+        "Net Banking",
+        15,
+        2,
+        13.3,
+        8858.5
+      ],
+      [
+        "PayPal",
+        21,
+        9,
+        42.9,
+        7976.85
+      ]
+    ]
+  },
+  "QUERY Q3": {
+    "title": "INNER JOIN: Category Revenue, Units Sold, Cost & Gross Profit",
+    "sql": "SELECT\n    cat.category_name,\n    cat.department,\n    COUNT(DISTINCT o.order_id) AS valid_orders,\n    SUM(oi.quantity) AS units_sold,\n    ROUND(SUM(oi.quantity * oi.unit_price * (1.0 - oi.line_discount_pct / 100.0)), 2) AS net_sales,\n    ROUND(SUM(oi.quantity * p.cost_price), 2) AS total_cogs,\n    ROUND(SUM(oi.quantity * (oi.unit_price * (1.0 - oi.line_discount_pct / 100.0) - p.cost_price)), 2) AS gross_profit,\n    ROUND(\n        100.0 * SUM(oi.quantity * (oi.unit_price * (1.0 - oi.line_discount_pct / 100.0) - p.cost_price))\n        / SUM(oi.quantity * oi.unit_price * (1.0 - oi.line_discount_pct / 100.0)),\n        1\n    ) AS realized_margin_pct\nFROM order_items oi\nINNER JOIN orders o ON oi.order_id = o.order_id\nINNER JOIN products p ON oi.product_id = p.product_id\nINNER JOIN categories cat ON p.category_id = cat.category_id\nWHERE o.status IN ('Completed', 'Shipped')\nGROUP BY cat.category_id, cat.category_name, cat.department\nORDER BY net_sales DESC;",
+    "columns": [
+      "category_name",
+      "department",
+      "valid_orders",
+      "units_sold",
+      "net_sales",
+      "total_cogs",
+      "gross_profit",
+      "realized_margin_pct"
+    ],
+    "rows": [
+      [
+        "Electronics",
+        "Tech & Computing",
+        33,
+        48,
+        21361.55,
+        14760.0,
+        6601.55,
+        30.9
+      ],
+      [
+        "Office Gear",
+        "Workspace",
+        45,
+        64,
+        13001.0,
+        8077.0,
+        4924.0,
+        37.9
+      ],
+      [
+        "Audio & Wearables",
+        "Tech & Computing",
+        38,
+        59,
+        10009.55,
+        6121.0,
+        3888.55,
+        38.8
+      ],
+      [
+        "Home & Kitchen",
+        "Lifestyle",
+        41,
+        58,
+        9891.4,
+        6347.0,
+        3544.4,
+        35.8
+      ],
+      [
+        "Apparel & Accessories",
+        "Fashion",
+        43,
+        63,
+        4543.95,
+        2255.0,
+        2288.95,
+        50.4
+      ],
+      [
+        "Fitness & Outdoors",
+        "Wellness",
+        28,
+        44,
+        3980.2,
+        2301.0,
+        1679.2,
+        42.2
+      ]
+    ]
+  },
+  "QUERY Q4": {
+    "title": "LEFT JOIN + NULL Handling: Inactive / Zero-Order Customers for Re-engagement",
+    "sql": "SELECT\n    c.customer_id,\n    c.full_name,\n    COALESCE(c.email, 'MISSING_EMAIL') AS contact_email,\n    c.country,\n    c.segment,\n    c.signup_date,\n    COUNT(o.order_id) AS order_count,\n    COALESCE(MAX(o.order_date), 'Never Ordered') AS last_order_date\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id\nGROUP BY c.customer_id, c.full_name, c.email, c.country, c.segment, c.signup_date\nHAVING COUNT(o.order_id) = 0\nORDER BY c.signup_date ASC;",
+    "columns": [
+      "customer_id",
+      "full_name",
+      "contact_email",
+      "country",
+      "segment",
+      "signup_date",
+      "order_count",
+      "last_order_date"
+    ],
+    "rows": [
+      [
+        28,
+        "Neha Joshi",
+        "neha.joshi@example.com",
+        "India",
+        "Consumer",
+        "2025-10-15",
+        0,
+        "Never Ordered"
+      ],
+      [
+        29,
+        "Oliver Wright",
+        "oliver.wright@example.com",
+        "UK",
+        "Small Business",
+        "2025-11-02",
+        0,
+        "Never Ordered"
+      ],
+      [
+        30,
+        "Zara Ali",
+        "MISSING_EMAIL",
+        "Canada",
+        "Consumer",
+        "2025-11-20",
+        0,
+        "Never Ordered"
+      ]
+    ]
+  },
+  "QUERY Q5": {
+    "title": "RIGHT JOIN: Identify Unsold Catalog Products (Dead Stock / New Launches)",
+    "sql": "SELECT\n    p.product_id,\n    p.product_name,\n    cat.category_name,\n    p.unit_price,\n    p.stock_qty,\n    CASE WHEN p.is_active = 1 THEN 'Active' ELSE 'Inactive' END AS catalog_status,\n    COALESCE(SUM(oi.quantity), 0) AS total_units_sold\nFROM order_items oi\nRIGHT JOIN products p ON oi.product_id = p.product_id\nINNER JOIN categories cat ON p.category_id = cat.category_id\nGROUP BY p.product_id, p.product_name, cat.category_name, p.unit_price, p.stock_qty, p.is_active\nHAVING COALESCE(SUM(oi.quantity), 0) <= 5\nORDER BY total_units_sold ASC, p.stock_qty DESC;",
+    "columns": [
+      "product_id",
+      "product_name",
+      "category_name",
+      "unit_price",
+      "stock_qty",
+      "catalog_status",
+      "total_units_sold"
+    ],
+    "rows": [
+      [
+        126,
+        "Smart Body Composition Scale",
+        "Fitness & Outdoors",
+        89.0,
+        60,
+        "Inactive",
+        0
+      ],
+      [
+        125,
+        "Solar Camping Lantern Pro",
+        "Fitness & Outdoors",
+        54.0,
+        45,
+        "Active",
+        0
+      ]
+    ]
+  },
+  "QUERY Q6": {
+    "title": "Scalar Subquery: High-Value Customers Above Average Customer Spend",
+    "sql": "SELECT\n    cust_spend.customer_id,\n    cust_spend.full_name,\n    cust_spend.segment,\n    cust_spend.country,\n    cust_spend.orders_count,\n    ROUND(cust_spend.total_spend, 2) AS total_spend,\n    ROUND(\n        (SELECT AVG(sub.total_spend)\n         FROM (\n             SELECT o2.customer_id,\n                    SUM(oi2.quantity * oi2.unit_price * (1.0 - oi2.line_discount_pct / 100.0)) AS total_spend\n             FROM orders o2\n             INNER JOIN order_items oi2 ON o2.order_id = oi2.order_id\n             WHERE o2.status IN ('Completed', 'Shipped')\n             GROUP BY o2.customer_id\n         ) sub),\n        2\n    ) AS avg_buyer_spend\nFROM (\n    SELECT\n        c.customer_id,\n        c.full_name,\n        c.segment,\n        c.country,\n        COUNT(DISTINCT o.order_id) AS orders_count,\n        SUM(oi.quantity * oi.unit_price * (1.0 - oi.line_discount_pct / 100.0)) AS total_spend\n    FROM customers c\n    INNER JOIN orders o ON c.customer_id = o.customer_id\n    INNER JOIN order_items oi ON o.order_id = oi.order_id\n    WHERE o.status IN ('Completed', 'Shipped')\n    GROUP BY c.customer_id, c.full_name, c.segment, c.country\n) cust_spend\nWHERE cust_spend.total_spend > (\n    SELECT AVG(sub.total_spend)\n    FROM (\n        SELECT o3.customer_id,\n               SUM(oi3.quantity * oi3.unit_price * (1.0 - oi3.line_discount_pct / 100.0)) AS total_spend\n        FROM orders o3\n        INNER JOIN order_items oi3 ON o3.order_id = oi3.order_id\n        WHERE o3.status IN ('Completed', 'Shipped')\n        GROUP BY o3.customer_id\n    ) sub\n)\nORDER BY cust_spend.total_spend DESC\nLIMIT 10;",
+    "columns": [
+      "customer_id",
+      "full_name",
+      "segment",
+      "country",
+      "orders_count",
+      "total_spend",
+      "avg_buyer_spend"
+    ],
+    "rows": [
+      [
+        8,
+        "Olivia Brown",
+        "Enterprise",
+        "UK",
+        10,
+        6766.1,
+        2414.91
+      ],
+      [
+        11,
+        "Lucas Weber",
+        "Enterprise",
+        "Germany",
+        8,
+        6421.95,
+        2414.91
+      ],
+      [
+        4,
+        "Sophia Martinez",
+        "Enterprise",
+        "USA",
+        8,
+        5066.1,
+        2414.91
+      ],
+      [
+        25,
+        "Arjun Malhotra",
+        "Consumer",
+        "India",
+        3,
+        4103.0,
+        2414.91
+      ],
+      [
+        19,
+        "Vikram Reddy",
+        "Small Business",
+        "India",
+        7,
+        3892.75,
+        2414.91
+      ],
+      [
+        16,
+        "Diya Kulkarni",
+        "Enterprise",
+        "India",
+        11,
+        3668.5,
+        2414.91
+      ],
+      [
+        1,
+        "Aarav Sharma",
+        "Enterprise",
+        "India",
+        3,
+        3224.35,
+        2414.91
+      ],
+      [
+        13,
+        "Kabir Mehta",
+        "Small Business",
+        "India",
+        5,
+        3003.5,
+        2414.91
+      ],
+      [
+        20,
+        "Amelia Schmidt",
+        "Consumer",
+        "Germany",
+        7,
+        2945.6,
+        2414.91
+      ],
+      [
+        27,
+        "Samuel Harris",
+        "Consumer",
+        "USA",
+        7,
+        2937.65,
+        2414.91
+      ]
+    ]
+  },
+  "QUERY Q7": {
+    "title": "Correlated Subquery: Top-Selling Product Within Each Category",
+    "sql": "SELECT\n    ps.category_name,\n    ps.product_name,\n    ps.units_sold,\n    ROUND(ps.product_revenue, 2) AS product_revenue\nFROM (\n    SELECT\n        cat.category_id,\n        cat.category_name,\n        p.product_id,\n        p.product_name,\n        SUM(oi.quantity) AS units_sold,\n        SUM(oi.quantity * oi.unit_price * (1.0 - oi.line_discount_pct / 100.0)) AS product_revenue\n    FROM order_items oi\n    INNER JOIN orders o ON oi.order_id = o.order_id\n    INNER JOIN products p ON oi.product_id = p.product_id\n    INNER JOIN categories cat ON p.category_id = cat.category_id\n    WHERE o.status IN ('Completed', 'Shipped')\n    GROUP BY cat.category_id, cat.category_name, p.product_id, p.product_name\n) ps\nWHERE ps.product_revenue = (\n    SELECT MAX(ps2.product_revenue)\n    FROM (\n        SELECT\n            p2.category_id,\n            p2.product_id,\n            SUM(oi2.quantity * oi2.unit_price * (1.0 - oi2.line_discount_pct / 100.0)) AS product_revenue\n        FROM order_items oi2\n        INNER JOIN orders o2 ON oi2.order_id = o2.order_id\n        INNER JOIN products p2 ON oi2.product_id = p2.product_id\n        WHERE o2.status IN ('Completed', 'Shipped')\n        GROUP BY p2.category_id, p2.product_id\n    ) ps2\n    WHERE ps2.category_id = ps.category_id\n)\nORDER BY ps.product_revenue DESC;",
+    "columns": [
+      "category_name",
+      "product_name",
+      "units_sold",
+      "product_revenue"
+    ],
+    "rows": [
+      [
+        "Electronics",
+        "UltraBook Pro 14 Laptop",
+        11,
+        13009.15
+      ],
+      [
+        "Audio & Wearables",
+        "Wireless Noise-Canceling Headphones",
+        23,
+        5328.6
+      ],
+      [
+        "Office Gear",
+        "Dual-Motor Standing Desk",
+        11,
+        5164.65
+      ],
+      [
+        "Home & Kitchen",
+        "Programmable Espresso Maker",
+        15,
+        4186.0
+      ],
+      [
+        "Fitness & Outdoors",
+        "Adjustable Dumbbell Set 24kg",
+        10,
+        2118.25
+      ],
+      [
+        "Apparel & Accessories",
+        "Waterproof Commuter Backpack",
+        17,
+        1749.45
+      ]
+    ]
+  },
+  "QUERY Q8": {
+    "title": "Aggregates (SUM, AVG, COUNT) & ARPU + Monthly Revenue Trend",
+    "sql": "SELECT\n    COUNT(DISTINCT c.customer_id) AS total_registered_users,\n    COUNT(DISTINCT CASE WHEN o.status IN ('Completed', 'Shipped') THEN o.customer_id END) AS active_buyers,\n    COUNT(DISTINCT CASE WHEN o.status IN ('Completed', 'Shipped') THEN o.order_id END) AS valid_orders,\n    ROUND(SUM(CASE WHEN o.status IN ('Completed', 'Shipped')\n        THEN oi.quantity * oi.unit_price * (1.0 - oi.line_discount_pct / 100.0) ELSE 0 END), 2) AS total_net_revenue,\n    ROUND(\n        SUM(CASE WHEN o.status IN ('Completed', 'Shipped')\n            THEN oi.quantity * oi.unit_price * (1.0 - oi.line_discount_pct / 100.0) ELSE 0 END)\n        / COUNT(DISTINCT CASE WHEN o.status IN ('Completed', 'Shipped') THEN o.order_id END),\n        2\n    ) AS avg_order_value_aov,\n    ROUND(\n        SUM(CASE WHEN o.status IN ('Completed', 'Shipped')\n            THEN oi.quantity * oi.unit_price * (1.0 - oi.line_discount_pct / 100.0) ELSE 0 END)\n        / COUNT(DISTINCT CASE WHEN o.status IN ('Completed', 'Shipped') THEN o.customer_id END),\n        2\n    ) AS arpu_active_buyers,\n    ROUND(\n        SUM(CASE WHEN o.status IN ('Completed', 'Shipped')\n            THEN oi.quantity * oi.unit_price * (1.0 - oi.line_discount_pct / 100.0) ELSE 0 END)\n        / COUNT(DISTINCT c.customer_id),\n        2\n    ) AS arpu_all_registered\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id\nLEFT JOIN order_items oi ON o.order_id = oi.order_id;",
+    "columns": [
+      "total_registered_users",
+      "active_buyers",
+      "valid_orders",
+      "total_net_revenue",
+      "avg_order_value_aov",
+      "arpu_active_buyers",
+      "arpu_all_registered"
+    ],
+    "rows": [
+      [
+        30,
+        26,
+        118,
+        62787.65,
+        532.1,
+        2414.91,
+        2092.92
+      ]
+    ]
+  },
+  "QUERY Q9": {
+    "title": "NULL Value Analysis & Monthly Seasonality (STRFTIME + COALESCE)",
+    "sql": "SELECT\n    STRFTIME('%Y-%m', o.order_date) AS order_month,\n    COUNT(DISTINCT o.order_id) AS valid_orders,\n    COUNT(DISTINCT CASE WHEN o.coupon_code IS NOT NULL THEN o.order_id END) AS coupon_orders,\n    COUNT(DISTINCT CASE WHEN o.coupon_code IS NULL THEN o.order_id END) AS non_coupon_orders,\n    ROUND(SUM(oi.quantity * oi.unit_price * (1.0 - oi.line_discount_pct / 100.0)), 2) AS monthly_revenue,\n    ROUND(AVG(oi.quantity * oi.unit_price * (1.0 - oi.line_discount_pct / 100.0)), 2) AS avg_line_value\nFROM orders o\nINNER JOIN order_items oi ON o.order_id = oi.order_id\nWHERE o.status IN ('Completed', 'Shipped')\nGROUP BY STRFTIME('%Y-%m', o.order_date)\nORDER BY order_month ASC;",
+    "columns": [
+      "order_month",
+      "valid_orders",
+      "coupon_orders",
+      "non_coupon_orders",
+      "monthly_revenue",
+      "avg_line_value"
+    ],
+    "rows": [
+      [
+        "2025-01",
+        5,
+        3,
+        2,
+        1542.9,
+        154.29
+      ],
+      [
+        "2025-02",
+        12,
+        6,
+        6,
+        4652.1,
+        186.08
+      ],
+      [
+        "2025-03",
+        11,
+        6,
+        5,
+        7462.2,
+        298.49
+      ],
+      [
+        "2025-04",
+        7,
+        4,
+        3,
+        1258.35,
+        125.83
+      ],
+      [
+        "2025-05",
+        3,
+        3,
+        0,
+        1891.65,
+        270.24
+      ],
+      [
+        "2025-06",
+        8,
+        4,
+        4,
+        5327.2,
+        253.68
+      ],
+      [
+        "2025-07",
+        14,
+        7,
+        7,
+        12088.25,
+        389.94
+      ],
+      [
+        "2025-08",
+        13,
+        6,
+        7,
+        9209.35,
+        287.79
+      ],
+      [
+        "2025-09",
+        7,
+        4,
+        3,
+        2788.25,
+        232.35
+      ],
+      [
+        "2025-10",
+        8,
+        4,
+        4,
+        1891.35,
+        126.09
+      ],
+      [
+        "2025-11",
+        16,
+        8,
+        8,
+        7101.9,
+        215.21
+      ],
+      [
+        "2025-12",
+        14,
+        6,
+        8,
+        7574.15,
+        280.52
+      ]
+    ]
+  },
+  "QUERY Q10": {
+    "title": "Querying Analytical Views: Segment & LTV Tier Summary",
+    "sql": "SELECT\n    ltv_tier,\n    COUNT(*) AS customers_in_tier,\n    SUM(completed_orders) AS total_orders,\n    ROUND(SUM(lifetime_revenue), 2) AS tier_revenue,\n    ROUND(AVG(lifetime_revenue), 2) AS avg_ltv_per_customer,\n    ROUND(SUM(lifetime_profit), 2) AS tier_profit\nFROM vw_customer_ltv\nGROUP BY ltv_tier\nORDER BY tier_revenue DESC;",
+    "columns": [
+      "ltv_tier",
+      "customers_in_tier",
+      "total_orders",
+      "tier_revenue",
+      "avg_ltv_per_customer",
+      "tier_profit"
+    ],
+    "rows": [
+      [
+        "Platinum",
+        8,
+        55,
+        36146.25,
+        4518.28,
+        12801.25
+      ],
+      [
+        "Gold",
+        8,
+        43,
+        17947.85,
+        2243.48,
+        6831.85
+      ],
+      [
+        "Standard",
+        10,
+        20,
+        8693.55,
+        869.35,
+        3293.55
+      ],
+      [
+        "Inactive",
+        4,
+        0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ]
+  },
+  "QUERY Q11": {
+    "title": "Querying Analytical Views: Country Performance from vw_order_line_details",
+    "sql": "SELECT\n    country,\n    COUNT(DISTINCT customer_id) AS active_customers,\n    COUNT(DISTINCT order_id) AS valid_orders,\n    SUM(quantity) AS units_sold,\n    ROUND(SUM(line_net_revenue), 2) AS net_revenue,\n    ROUND(SUM(line_gross_profit), 2) AS gross_profit,\n    ROUND(100.0 * SUM(line_gross_profit) / SUM(line_net_revenue), 1) AS margin_pct\nFROM vw_order_line_details\nWHERE status IN ('Completed', 'Shipped')\nGROUP BY country\nORDER BY net_revenue DESC;",
+    "columns": [
+      "country",
+      "active_customers",
+      "valid_orders",
+      "units_sold",
+      "net_revenue",
+      "gross_profit",
+      "margin_pct"
+    ],
+    "rows": [
+      [
+        "India",
+        9,
+        42,
+        131,
+        23999.0,
+        8745.0,
+        36.4
+      ],
+      [
+        "USA",
+        8,
+        27,
+        79,
+        12317.35,
+        4691.35,
+        38.1
+      ],
+      [
+        "Germany",
+        3,
+        18,
+        44,
+        11069.35,
+        3823.35,
+        34.5
+      ],
+      [
+        "UK",
+        3,
+        15,
+        43,
+        9228.75,
+        3276.75,
+        35.5
+      ],
+      [
+        "Canada",
+        3,
+        16,
+        39,
+        6173.2,
+        2390.2,
+        38.7
+      ]
+    ]
+  },
+  "QUERY Q12": {
+    "title": "Indexed Lookup: Q4 2025 Completed Orders for Customer 4",
+    "sql": "SELECT\n    o.order_id,\n    o.order_date,\n    o.status,\n    oi.product_id,\n    oi.quantity,\n    ROUND(oi.quantity * oi.unit_price, 2) AS line_gross\nFROM orders o\nINNER JOIN order_items oi ON o.order_id = oi.order_id\nWHERE o.customer_id = 4\n  AND o.status = 'Completed'\n  AND o.order_date >= '2025-10-01'\nORDER BY o.order_date DESC;",
+    "columns": [
+      "order_id",
+      "order_date",
+      "status",
+      "product_id",
+      "quantity",
+      "line_gross"
+    ],
+    "rows": [
+      [
+        1124,
+        "2025-11-23",
+        "Completed",
+        115,
+        1,
+        115.0
+      ],
+      [
+        1124,
+        "2025-11-23",
+        "Completed",
+        102,
+        2,
+        778.0
+      ],
+      [
+        1124,
+        "2025-11-23",
+        "Completed",
+        110,
+        3,
+        537.0
+      ],
+      [
+        1085,
+        "2025-11-21",
+        "Completed",
+        112,
+        1,
+        69.0
+      ],
+      [
+        1027,
+        "2025-11-18",
+        "Completed",
+        123,
+        2,
+        78.0
+      ],
+      [
+        1027,
+        "2025-11-18",
+        "Completed",
+        105,
+        1,
+        249.0
+      ],
+      [
+        1027,
+        "2025-11-18",
+        "Completed",
+        118,
+        1,
+        89.0
+      ],
+      [
+        1027,
+        "2025-11-18",
+        "Completed",
+        102,
+        1,
+        389.0
+      ]
+    ],
+    "indexes_sql": "CREATE INDEX IF NOT EXISTS idx_orders_customer_status_date\n    ON orders (customer_id, status, order_date);\n\nCREATE INDEX IF NOT EXISTS idx_orders_status_date\n    ON orders (status, order_date);\n\nCREATE INDEX IF NOT EXISTS idx_order_items_order_product\n    ON order_items (order_id, product_id);\n\nCREATE INDEX IF NOT EXISTS idx_products_category\n    ON products (category_id);",
+    "plan_before": {
+      "columns": [
+        "id",
+        "parent",
+        "notused",
+        "detail"
+      ],
+      "rows": [
+        [
+          4,
+          0,
+          216,
+          "SCAN oi"
+        ],
+        [
+          6,
+          0,
+          45,
+          "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        [
+          28,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ]
+    },
+    "plan_after": {
+      "columns": [
+        "id",
+        "parent",
+        "notused",
+        "detail"
+      ],
+      "rows": [
+        [
+          5,
+          0,
+          47,
+          "SEARCH o USING COVERING INDEX idx_orders_customer_status_date (customer_id=? AND status=? AND order_date>?)"
+        ],
+        [
+          11,
+          0,
+          62,
+          "SEARCH oi USING INDEX idx_order_items_order_product (order_id=?)"
+        ]
+      ]
+    }
+  }
+}
